@@ -3,6 +3,7 @@ name: Build installers
 on:
   push:
     tags: ["v*"]
+    branches: [feat/today-ai-accounts]
   workflow_dispatch:
     inputs:
       android_variant:
@@ -146,7 +147,7 @@ jobs:
     env:
       NDK_VERSION: 28.2.13676358
       BUILD_TOOLS: 37.0.0
-      APK_VARIANT: ${{ github.ref_type == 'tag' && 'release' || inputs.android_variant }}
+      APK_VARIANT: ${{ github.ref_type == 'tag' && 'release' || inputs.android_variant || 'debug' }}
     steps:
       - uses: actions/checkout@v7
         with:
