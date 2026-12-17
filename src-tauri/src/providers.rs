@@ -73,7 +73,7 @@ impl ProviderId {
   }
 
   pub fn is_builtin(&self) -> bool {
-    matches!(self.as_str(), "muse" | "hark" | "cue" | "xiaodou" | "dot" | "instinct" | "grok")
+    matches!(self.as_str(), "muse" | "hark" | "cue" | "xiaodou" | "dot" | "instinct" | "grok" | "today" | "today-cn")
   }
 
   pub fn is_custom(&self) -> bool {
@@ -191,6 +191,18 @@ pub fn builtin_provider_specs() -> Vec<ProviderSpec> {
       ],
     },
     builtin_web_provider("instinct", "Instinct", "https://app.instinct.com/", &["instinct.com"]),
+    builtin_web_provider(
+      "today",
+      "Today AI 国际版",
+      "https://today.ai/login?international=1",
+      &["today.ai", "appleid.apple.com", "idmsa.apple.com"],
+    ),
+    builtin_web_provider(
+      "today-cn",
+      "Today AI 国内版",
+      "https://todayai.cn/login",
+      &["todayai.cn"],
+    ),
     builtin_web_provider(
       "grok",
       "Grok Bot",
@@ -498,4 +510,60 @@ pub fn is_verified_callback_origin(spec: &ProviderSpec, url: &Url) -> bool {
     .callback_origins
     .iter()
     .any(|allowed| allowed.eq_ignore_ascii_case(&origin))
+}
+
+#[cfg(test)]
+mod tests {
+  use super::*;
+
+  #[test]
+  fn today_providers_have_distinct_builtin_ids_and_origins() {
+    let international = ProviderId::parse("today").unwrap();
+    let china = ProviderId::parse(" TODAY-CN ").unwrap();
+    assert_ne!(international, china);
+    for (id, origin) in [(international, "https://today.ai"), (china, "https://todayai.cn")] {
+      assert!(id.is_builtin());
+      assert!(!id.is_custom());
+      assert!(!id.is_external());
+      let spec = resolve_provider(&id).unwrap();
+      assert!(spec.info.enabled);
+      assert!(!spec.info.is_custom);
+      assert_eq!(Url::parse(&spec.info.entry_url).unwrap().origin().ascii_serialization(), origin);
+      assert_eq!(spec.info.callback_origins, vec![origin.to_string()]);
+      assert_eq!(all_provider_infos().iter().filter(|info| info.id == id).count(), 1);
+    }
+  }
+
+  #[test]
+  fn today_navigation_and_cookie_hosts_do_not_cross_regions() {
+    for (id, domain, other_domain) in [
+      ("today", "today.ai", "todayai.cn"),
+      ("today-cn", "todayai.cn", "today.ai"),
+    ] {
+      let spec = resolve_provider(&ProviderId::parse(id).unwrap()).unwrap();
+      for host in [domain.to_string(), format!("auth.{domain}"), format!("api.{domain}")] {
+        assert_eq!(
+          classify_top_level_url(&spec, &Url::parse(&format!("https://{host}/")).unwrap(), false),
+          NavigationDecision::AllowHttps,
+        );
+        assert!(spec.cookie_hosts().iter().any(|allowed| host_matches(&host, allowed)));
+      }
+      for url in [
+        format!("https://{other_domain}/login"),
+        format!("https://auth.{other_domain}/"),
+        format!("https://{domain}.example.com/"),
+        format!("https://not{domain}/"),
+        format!("http://{domain}/"),
+      ] {
+        assert_eq!(classify_top_level_url(&spec, &Url::parse(&url).unwrap(), false), NavigationDecision::Deny);
+      }
+      assert!(!spec.cookie_hosts().iter().any(|allowed| allowed == "*" || host_matches(other_domain, allowed)));
+      assert!(is_verified_callback_origin(&spec, &Url::parse(&format!("https://{domain}/login")).unwrap()));
+      assert!(!is_verified_callback_origin(&spec, &Url::parse(&format!("https://{other_domain}/login")).unwrap()));
+      assert_eq!(
+        classify_top_level_url(&spec, &Url::parse("https://accounts.google.com/o/oauth2/auth").unwrap(), false),
+        NavigationDecision::ExternalGoogleOAuth,
+      );
+    }
+  }
 }

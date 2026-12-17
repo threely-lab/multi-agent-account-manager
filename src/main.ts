@@ -1407,6 +1407,8 @@ const PROVIDER_LOGOS: Record<string, ProviderLogoSpec> = {
   cue: { src: "/logos/cue.png", fullBleed: true },
   xiaodou: { src: "/logos/xiaodou.png", fullBleed: true },
   dot: { src: "/logos/dot.png", fullBleed: false },
+  today: { src: "/logos/today.png", fullBleed: false },
+  "today-cn": { src: "/logos/today.png", fullBleed: false },
 };
 
 const UNSUPPORTED_BUILTIN_PROVIDER_IDS = new Set(["grok", "instinct"]);

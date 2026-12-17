@@ -1,4 +1,6 @@
 export const english = {
+  "Today AI 国际版": "Today AI International",
+  "Today AI 国内版": "Today AI China",
   "界面语言": "Language",
   "跟随系统": "System default",
   "纽约": "New York",

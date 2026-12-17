@@ -121,6 +121,32 @@
   }
 
   #[tokio::test]
+  async fn today_accounts_survive_store_reload_and_remain_separate() {
+    let temp_dir = std::env::temp_dir().join(format!("maam-today-test-{}", Uuid::new_v4()));
+    std::fs::create_dir_all(&temp_dir).unwrap();
+    let store_path = temp_dir.join("accounts.json");
+    let international = ProviderId::parse("today").unwrap();
+    let china = ProviderId::parse("today-cn").unwrap();
+    let intl_uuid = "00000000-0000-4000-8000-00000000da01";
+    let cn_uuid = "00000000-0000-4000-8000-00000000da02";
+    let mut store = AccountsStoreFile::default();
+    store.accounts = vec![
+      make_test_account(international.clone(), intl_uuid, "Today International"),
+      make_test_account(china.clone(), cn_uuid, "Today China"),
+    ];
+    store.last_committed = Some(AccountKey { provider_id: china.clone(), uuid: cn_uuid.to_string() });
+    save_store_atomic(&store_path, &store).unwrap();
+
+    let snapshot = SessionManager::new(temp_dir.clone()).get_snapshot().await;
+    assert_eq!(snapshot.accounts.len(), 2);
+    assert_eq!(snapshot.accounts[0].provider_id, international);
+    assert_eq!(snapshot.accounts[1].provider_id, china);
+    assert!(snapshot.accounts.iter().all(|account| !account.lightweight_chat));
+    assert_eq!(snapshot.last_committed.unwrap().provider_id, china);
+    std::fs::remove_dir_all(&temp_dir).unwrap();
+  }
+
+  #[tokio::test]
   async fn group_chat_eligibility_and_member_validation() {
     let temp_dir = std::env::temp_dir().join(format!("maam-group-test-{}", Uuid::new_v4()));
     std::fs::create_dir_all(&temp_dir).unwrap();

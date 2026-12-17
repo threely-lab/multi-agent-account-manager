@@ -715,6 +715,9 @@ class AccountWebActivity : AppCompatActivity() {
                 try { typed = typed || sessionStorage.getItem('__maam_typed_identity__') || ''; } catch (_) {}
                 const host = (location.hostname || '').toLowerCase();
                 const path = (location.pathname || '').toLowerCase();
+                if (typeof window.__maamProbeToday === 'function') {
+                  return window.__maamProbeToday(typed);
+                }
                 const isCustom = Boolean(window.__maamIsCustom);
                 const customHost = (window.__maamCustomHost || '').toLowerCase();
                 const matchesDomain = (h, d) => Boolean(d) && (h === d || h.endsWith('.' + d));

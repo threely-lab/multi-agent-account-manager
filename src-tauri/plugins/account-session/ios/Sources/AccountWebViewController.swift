@@ -1660,6 +1660,9 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     try { typed = typed || sessionStorage.getItem('__maam_typed_identity__') || ''; } catch (_) {}
     const host = (location.hostname || '').toLowerCase();
     const path = (location.pathname || '').toLowerCase();
+    if (typeof window.__maamProbeToday === 'function') {
+      return window.__maamProbeToday(typed);
+    }
     const isMetaCenter = host === 'accountscenter.meta.com';
     const isPrimary = host === 'muse.ai' || host.endsWith('.muse.ai') || host === 'app.hark.com' || host.endsWith('.hark.com') || host === 'cue.im' || host.endsWith('.cue.im') || host === 'manus.im' || host.endsWith('.manus.im') || host === 'doubao.com' || host.endsWith('.doubao.com');
     const isExtLogin = host === 'meta.com' || host.endsWith('.meta.com') || host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'appleid.apple.com';

@@ -1,0 +1,45 @@
+name: Verify Today AI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/today-ai-accounts]
+  pull_request:
+    paths:
+      - 'src-tauri/src/providers.rs'
+      - 'src-tauri/src/session_manager/today_identity.js'
+      - 'scripts/tests/today-identity.test.mjs'
+      - '.github/workflows/verify-today.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: node --test scripts/tests/today-identity.test.mjs
+      - run: npm ci
+      - run: npm run build
+
+  rust:
+    runs-on: windows-2025
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ./src-tauri -> target
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib today_

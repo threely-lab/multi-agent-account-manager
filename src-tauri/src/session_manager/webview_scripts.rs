@@ -1,6 +1,8 @@
 #[cfg(desktop)]
 use super::*;
 
+pub(super) const TODAY_IDENTITY_INIT_JS: &str = include_str!("today_identity.js");
+
 #[cfg(desktop)]
 pub(super) const PROTOCOL_CAPTURE_INIT_JS: &str = r#"(() => {
   try {
@@ -1891,6 +1893,9 @@ pub(super) const IDENTITY_PROBE_JS: &str = r#"(() => {
     } catch (_) {}
     const host = (location.hostname || '').toLowerCase();
     const path = (location.pathname || '').toLowerCase();
+    if (typeof window.__maamProbeToday === 'function') {
+      return window.__maamProbeToday(typed || phone, pendingHotkey);
+    }
     const isPrimary =
       host === 'muse.ai' || host.endsWith('.muse.ai') ||
       host === 'app.hark.com' || host.endsWith('.hark.com') ||

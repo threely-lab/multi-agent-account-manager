@@ -1472,6 +1472,7 @@ impl SessionManager {
       "__MAAM_AUTO_APPROVE_WATCHER__",
       WEBVIEW_AUTO_APPROVE_WATCHER_JS,
     ))
+    .initialization_script(TODAY_IDENTITY_INIT_JS)
     .initialization_script(BACKGROUND_RAF_INIT_JS)
     .initialization_script(crate::site_adapters::NET_HOOK_INIT_JS)
     .initialization_script(PROTOCOL_CAPTURE_INIT_JS)
@@ -1634,7 +1635,8 @@ impl SessionManager {
       .initialization_script(LOGIN_CAPTURE_INIT_JS.replace(
         "__MAAM_AUTO_APPROVE_WATCHER__",
         WEBVIEW_AUTO_APPROVE_WATCHER_JS,
-      ));
+      ))
+      .initialization_script(TODAY_IDENTITY_INIT_JS);
       let popup_builder = if let Some(ref tz_script) = popup_tz_js {
         popup_builder.initialization_script(tz_script)
       } else {
@@ -2818,6 +2820,7 @@ impl SessionManager {
     let approve_js = format!(
       "(() => {{\n  if (window !== window.top) return;\n  window.__maamAutoApprove = {flag};\n{WEBVIEW_AUTO_APPROVE_WATCHER_JS}\n  if (window.__maamAutoApprove === true && typeof window.__maamScanAutoApprove === 'function') {{\n    window.__maamScanAutoApprove();\n  }}\n}})();"
     );
+    let approve_js = format!("{TODAY_IDENTITY_INIT_JS}\n{approve_js}");
     match timezone.map(platform::build_timezone_override_init_js) {
       Some(tz_js) if !tz_js.trim().is_empty() => Some(format!("{tz_js}\n{approve_js}")),
       _ => Some(approve_js),

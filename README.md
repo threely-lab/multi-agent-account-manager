@@ -45,6 +45,7 @@
 | **Cue · Manus（`cue.im`）** | 已启用 | 原生 RPC + Socket.IO 流式协议、Google OAuth 免粘贴登录、多角色（官方 Agent 同步 + 自定义角色独立会话与群聊绑定）、每日/额外积分同步 |
 | **小豆 · 豆包（原生通道）** | 已启用 | 纯原生协议流式单聊与群聊协作，支持手机号验证码、手机扫码、Cookie 三种方式免网页接入 |
 | **ChatGPT · Dot** | 已启用 | OpenAI 官方 OAuth PKCE（`localhost:1455` 自动回调）、原生 `aeon` 协议直连单聊/群聊、5 小时/周限额与 Credits 额度实时同步 |
+| **Today AI 国际版 / 国内版** | 网页隔离 | 两个独立入口（`today.ai` / `todayai.cn`）、多账号会话隔离、Cookie 导入与会话状态识别；暂不提供原生协议对话、群聊适配或额度查询 |
 | **Instinct / Grok Bot** | 网页隔离 | 内置独立容器隔离与独立代理路由（支持 `app.instinct.com`、`x.com/i/chat` 及 Cookie 导入登录） |
 | **内置大脑 / 外部 API / CLI / 自定义站点** | 单聊/群聊可用 | 内置大脑支持视觉识图、电脑操控与 MCP 工具调用；支持 OpenAI 兼容 API（自动拉取模型列表）、本地 CLI 协同及添加 ChatGPT / Claude / Gemini 等自定义隔离站点 |
 
